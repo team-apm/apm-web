@@ -8,7 +8,7 @@ updates:
       interval: 'weekly'
     open-pull-requests-limit: 5
     ignore:
-      # Listed by name, not '*': ignore also stops a security update whose fix is only in a new major.
+      # Majors are taken one per pull request, at a time we choose.
       - dependency-name: 'next'
         update-types: ['version-update:semver-major']
       # Its major must match next's; otherwise the next group would bump it ahead of next.
