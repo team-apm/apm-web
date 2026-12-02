@@ -4,14 +4,14 @@ updates:
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      # Daily outpaces a single maintainer, and Dependabot pauses on stale PRs.
+      # Daily opens more pull requests than one maintainer can review.
       interval: 'weekly'
     open-pull-requests-limit: 5
     ignore:
-      # Listed by name, not '*': ignore also blocks security fixes that need a major.
+      # Listed by name, not '*': ignore also stops a security update whose fix is only in a new major.
       - dependency-name: 'next'
         update-types: ['version-update:semver-major']
-      # Tracks next's major and shares its group, so ignore it alongside next.
+      # Its major must match next's; otherwise the next group would bump it ahead of next.
       - dependency-name: 'eslint-config-next'
         update-types: ['version-update:semver-major']
       - dependency-name: 'react'
@@ -20,16 +20,16 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
-      # @eslint/js and @eslint/eslintrc ship in lockstep with eslint, so ignore their majors too.
+      # @eslint/js and @eslint/eslintrc release their majors together with eslint, so ignore them too.
       - dependency-name: '@eslint/*'
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript-eslint'
         update-types: ['version-update:semver-major']
     groups:
-      # Keep first: a dependency joins the first group it matches.
+      # A dependency goes into the first group it matches; keeping this first leaves only majors below.
       minor-and-patch:
         update-types: ['minor', 'patch']
-      # The repo-level "grouped security updates" setting skips ecosystems with groups here.
+      # The repository setting "grouped security updates" does not group an ecosystem that has groups here.
       security:
         applies-to: security-updates
         update-types: ['minor', 'patch']
