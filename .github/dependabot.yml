@@ -1,22 +1,17 @@
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
 version: 2
 updates:
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      # Weekly rather than daily: a single maintainer cannot keep up with a
-      # daily stream, and unreviewed pull requests accumulate until Dependabot
-      # pauses its own updates for the repository.
+      # Daily outpaces a single maintainer, and Dependabot pauses on stale PRs.
       interval: 'weekly'
     open-pull-requests-limit: 5
     ignore:
-      # Majors are taken deliberately, one major per pull request. Listed by
-      # name rather than as '*' because ignore conditions also suppress
-      # Dependabot security updates, and a blanket rule would hide a fix that
-      # only ships in a new major.
+      # Listed by name, not '*': ignore also blocks security fixes that need a major.
       - dependency-name: 'next'
         update-types: ['version-update:semver-major']
-      # eslint-config-next tracks next's major, and it shares a group with it,
-      # so leaving it out lets the group carry a next 16 config against next 15.
+      # Tracks next's major and shares its group, so ignore it alongside next.
       - dependency-name: 'eslint-config-next'
         update-types: ['version-update:semver-major']
       - dependency-name: 'react'
@@ -25,20 +20,16 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
-      # @eslint/js and @eslint/eslintrc ship in lockstep with eslint, so
-      # ignoring only the latter lets a major land on one half of the pair.
+      # @eslint/js and @eslint/eslintrc ship in lockstep with eslint, so ignore their majors too.
       - dependency-name: '@eslint/*'
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript-eslint'
         update-types: ['version-update:semver-major']
     groups:
-      # Bundle all minor/patch updates into one PR. A dependency joins the first group it
-      # matches, so keep this first; the named groups below then only receive majors.
+      # Keep first: a dependency joins the first group it matches.
       minor-and-patch:
         update-types: ['minor', 'patch']
-      # Security updates need their own group: once an ecosystem has groups here, the
-      # repository-level "grouped security updates" setting no longer applies to it.
-      # Majors stay out so each one still arrives as its own PR.
+      # The repo-level "grouped security updates" setting skips ecosystems with groups here.
       security:
         applies-to: security-updates
         update-types: ['minor', 'patch']
