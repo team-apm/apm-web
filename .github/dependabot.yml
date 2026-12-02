@@ -41,6 +41,12 @@ updates:
       # matches, so keep this first; the named groups below then only receive majors.
       minor-and-patch:
         update-types: ['minor', 'patch']
+      # Security updates need their own group: once an ecosystem has groups here, the
+      # repository-level "grouped security updates" setting no longer applies to it.
+      # Majors stay out so each one still arrives as its own PR.
+      security:
+        applies-to: security-updates
+        update-types: ['minor', 'patch']
       next:
         patterns:
           - '@next/*'
