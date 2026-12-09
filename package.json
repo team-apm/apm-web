@@ -63,7 +63,7 @@
     "gh-pages": "^6.3.0",
     "globals": "^16.5.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
+    "lint-staged": "^17.6.3",
     "npm-run-all2": "^9.1.0",
     "prettier": "^3.10.2",
     "prettier-plugin-packagejson": "^2.5.22",
