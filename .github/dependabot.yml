@@ -11,21 +11,10 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       # Majors are taken one per pull request, at a time we choose.
-      - dependency-name: 'next'
-        update-types: ['version-update:semver-major']
-      # Its major must match next's; otherwise the next group would bump it ahead of next.
-      - dependency-name: 'eslint-config-next'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major']
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
-      # @eslint/js and @eslint/eslintrc release their majors together with eslint, so ignore them too.
+      # @eslint/js releases its majors together with eslint, so ignore it too.
       - dependency-name: '@eslint/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'typescript-eslint'
         update-types: ['version-update:semver-major']
     groups:
       # A dependency goes into the first group it matches; keeping this first leaves only majors below.
