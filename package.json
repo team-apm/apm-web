@@ -42,7 +42,7 @@
     "sortablejs": "^1.15.7",
     "survey-core": "^1.12.67",
     "survey-react-ui": "^1.12.67",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
