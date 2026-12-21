@@ -45,7 +45,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/bootstrap": "^5.2.11",
     "@types/encoding-japanese": "^2.4.0",
     "@types/eslint-config-prettier": "^10.1.8",
@@ -57,7 +57,7 @@
     "@types/sortablejs": "^1.15.9",
     "apm-schema": "team-apm/apm-schema#v3.3.0",
     "cpx": "^1.5.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.1.9",
     "gh-pages": "^6.3.0",
