@@ -71,7 +71,15 @@ const SurveyComponent = memo(
           newData.releases = releases.map((release) => {
             return {
               version: release.version,
-              integrity: { archive: release.archive, file: release.file },
+              integrity: {
+                archive: release.archive,
+                file:
+                  release.version === rest.latestVersion
+                    ? release.file.filter(({ target }) =>
+                        rest.files.some((f) => f.filename === target),
+                      )
+                    : release.file,
+              },
             };
           });
 
