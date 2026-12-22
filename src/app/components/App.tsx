@@ -6,13 +6,37 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Packages } from 'apm-schema';
+import type { List, Packages } from 'apm-schema';
 import './App.css';
 import SurveyComponent from './SurveyComponent';
 import Fuse from 'fuse.js';
 import { Modal } from 'bootstrap';
 
 type PackageData = Packages['packages'][number];
+
+const dataUrl = 'https://cdn.jsdelivr.net/gh/team-apm/apm-data@main/v3/';
+
+async function fetchData<T>(path: string) {
+  const response = await fetch(dataUrl + path);
+  if (!response.ok) throw new Error(`${response.status} ${response.url}`);
+  return (await response.json()) as T;
+}
+
+async function fetchPackages() {
+  const list = await fetchData<List>('list.json');
+  const files = await Promise.allSettled(
+    list.packages.map(({ path }) => fetchData<Packages>(path)),
+  );
+  return Object.fromEntries(
+    files
+      .flatMap((file) => {
+        if (file.status === 'fulfilled') return file.value.packages;
+        console.error(file.reason);
+        return [];
+      })
+      .map((p) => [p.id, p]),
+  );
+}
 
 const formsUrl =
   'https://docs.google.com/forms/d/e/1FAIpQLSfxQWxsCp9QQYHpe9oxL4gZEdJmMVQxFZijXKI1NmygeHgHkg/viewform?usp=pp_url';
@@ -38,20 +62,10 @@ function App() {
   const [loadModalStringIsValid, setLoadModalStringIsValid] = useState(false);
 
   useEffect(() => {
-    async function fetchJson() {
-      const text = await (
-        await fetch(
-          'https://cdn.jsdelivr.net/gh/team-apm/apm-data@main/v3/packages.json',
-        )
-      ).text();
-      setPackages(
-        Object.assign(
-          {},
-          ...(JSON.parse(text) as Packages).packages.map((x) => ({
-            [x.id]: x,
-          })),
-        ) as Record<string, PackageData>,
-      );
+    async function load() {
+      // Awaited last: a failed download must not leave the drafts unloaded,
+      // because the next save would overwrite them.
+      const loadingPackages = fetchPackages().then(setPackages);
 
       const tmpAddedPackges =
         (JSON.parse(localStorage.getItem('v3-packages') ?? '{}') as Record<
@@ -85,8 +99,10 @@ function App() {
       // end migration
 
       setAddedPackages(tmpAddedPackges);
+
+      await loadingPackages;
     }
-    void fetchJson();
+    void load();
   }, []);
 
   const surveyComplete = useCallback(
