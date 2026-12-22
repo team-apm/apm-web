@@ -95,7 +95,20 @@ const SurveyComponent = memo(
         },
       ) => {
         const packageItem = { ...(survey.data as SurveyData) };
-        packageItem.files = filesJson;
+        const oldFiles = packageItem.files ?? [];
+        packageItem.files = [
+          ...filesJson.map((file) => ({
+            ...oldFiles.find((old) => old.filename === file.filename),
+            ...file,
+          })),
+          // Each drag reports only the files dragged so far, so flagged rows stay to keep their flags.
+          // Unflagged rows do not: apm fails to install a file that is missing from the archive.
+          ...oldFiles.filter(
+            (old) =>
+              (old.isUninstallOnly || old.isInstallOnly || old.isObsolete) &&
+              !filesJson.some((file) => file.filename === old.filename),
+          ),
+        ];
         if (packageItem?.latestVersion) {
           if (!packageItem?.releases) packageItem.releases = [];
           packageItem.releases = packageItem.releases.filter(
