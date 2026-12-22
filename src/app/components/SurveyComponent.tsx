@@ -1,6 +1,7 @@
 'use client';
 import Overwrite from '@/types/utils/Overwrite';
 import { Packages } from 'apm-schema';
+import path from 'path-browserify';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { Model, StylesManager, type SurveyModel } from 'survey-core';
 import 'survey-core/defaultV2.min.css';
@@ -71,7 +72,15 @@ const SurveyComponent = memo(
           newData.releases = releases.map((release) => {
             return {
               version: release.version,
-              integrity: { archive: release.archive, file: release.file },
+              integrity: {
+                archive: release.archive,
+                file:
+                  release.version === rest.latestVersion
+                    ? (release.file ?? []).filter(({ target }) =>
+                        rest.files.some((f) => f.filename === target),
+                      )
+                    : release.file,
+              },
             };
           });
 
@@ -93,9 +102,39 @@ const SurveyComponent = memo(
             }[];
           };
         },
+        archiveFiles: string[],
       ) => {
         const packageItem = { ...(survey.data as SurveyData) };
-        packageItem.files = filesJson;
+        const oldFiles = packageItem.files ?? [];
+        // VirtualInstallation also offers the folders that hold the files.
+        const archiveEntries = archiveFiles.flatMap((file) => [
+          path.normalize(file),
+          path.normalize(path.dirname(file)),
+        ]);
+        const isInArchive = ({
+          archivePath,
+          filename,
+        }: SurveyData['files'][number]) =>
+          !!filename &&
+          archiveEntries.includes(
+            path.join(archivePath ?? '', path.basename(filename)),
+          );
+        packageItem.files = [
+          ...filesJson.map((file) => ({
+            ...oldFiles.find((old) => old.filename === file.filename),
+            ...file,
+          })),
+          // Each drag reports only the files dragged so far, so flagged rows stay to keep their flags.
+          // Rows that are not in the archive stay too: the author may have added them by hand.
+          ...oldFiles.filter(
+            (old) =>
+              !filesJson.some((file) => file.filename === old.filename) &&
+              (old.isUninstallOnly ||
+                old.isInstallOnly ||
+                old.isObsolete ||
+                !isInArchive(old)),
+          ),
+        ];
         if (packageItem?.latestVersion) {
           if (!packageItem?.releases) packageItem.releases = [];
           packageItem.releases = packageItem.releases.filter(
