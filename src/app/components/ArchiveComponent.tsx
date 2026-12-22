@@ -37,6 +37,7 @@ type OnCompleteFunc = (
       }[];
     };
   },
+  archiveFiles: string[],
 ) => void;
 type OnCompleteFuncParams = Parameters<OnCompleteFunc>;
 
@@ -138,14 +139,18 @@ function ArchiveComponent(props: { onComplete: OnCompleteFunc }) {
       filesJson: OnCompleteFuncParams[0],
       integrities: OnCompleteFuncParams[1]['integrity']['file'],
     ) => {
-      props.onComplete(filesJson, {
-        integrity: {
-          archive: archiveSri,
-          file: integrities,
+      props.onComplete(
+        filesJson,
+        {
+          integrity: {
+            archive: archiveSri,
+            file: integrities,
+          },
         },
-      });
+        Object.keys(sri),
+      );
     },
-    [archiveSri, props],
+    [archiveSri, props, sri],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
