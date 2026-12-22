@@ -215,7 +215,8 @@
               "isRequired": true,
               "requiredErrorText": {
                 "ja": "このフィールドを入力してください"
-              }
+              },
+              "enableIf": "{panel.archivePath} empty"
             },
             {
               "type": "radiogroup",
@@ -233,7 +234,8 @@
                   "text": "Yes"
                 }
               ],
-              "colCount": 2
+              "colCount": 2,
+              "enableIf": "{panel.archivePath} empty"
             },
             {
               "type": "radiogroup",
