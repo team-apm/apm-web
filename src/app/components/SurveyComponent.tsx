@@ -108,8 +108,8 @@ const SurveyComponent = memo(
         const oldFiles = packageItem.files ?? [];
         // VirtualInstallation also offers the folders that hold the files.
         const archiveEntries = archiveFiles.flatMap((file) => [
-          file,
-          path.dirname(file),
+          path.normalize(file),
+          path.normalize(path.dirname(file)),
         ]);
         const isInArchive = ({
           archivePath,
