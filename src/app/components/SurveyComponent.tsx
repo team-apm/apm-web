@@ -75,7 +75,7 @@ const SurveyComponent = memo(
                 archive: release.archive,
                 file:
                   release.version === rest.latestVersion
-                    ? release.file.filter(({ target }) =>
+                    ? (release.file ?? []).filter(({ target }) =>
                         rest.files.some((f) => f.filename === target),
                       )
                     : release.file,
