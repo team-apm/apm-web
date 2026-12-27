@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@types/bootstrap": "^5.2.11",
     "@types/encoding-japanese": "^2.4.0",
     "@types/eslint-config-prettier": "^10.1.8",

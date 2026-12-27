@@ -4,13 +4,12 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './main.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-
-import React, { useState, useEffect, useCallback } from 'react';
 import type { List, Packages } from 'apm-schema';
+import React, { useCallback, useEffect, useState } from 'react';
 import './App.css';
-import SurveyComponent from './SurveyComponent';
-import Fuse from 'fuse.js';
 import { Modal } from 'bootstrap';
+import Fuse from 'fuse.js';
+import SurveyComponent from './SurveyComponent';
 
 type PackageData = Packages['packages'][number];
 
