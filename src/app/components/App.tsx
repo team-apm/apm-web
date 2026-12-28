@@ -30,7 +30,9 @@ const requiredFields = {
   files: 'ファイルの一覧',
 };
 
+// Runs for every draft on each render. Imported JSON is not validated, so a throw here would lock the author out.
 function getEmptyFields(p: Partial<PackageData>) {
+  const files: unknown = p.files;
   return Object.entries(requiredFields)
     .filter(([key]) => {
       const values = [
@@ -38,12 +40,17 @@ function getEmptyFields(p: Partial<PackageData>) {
       ].flat() as unknown[];
       return (
         values.length === 0 ||
+        (key === 'files' && !Array.isArray(files)) ||
         values.some((v) => !(typeof v === 'string' ? v.trim() : v))
       );
     })
     .map(([, label]) => label)
     .concat(
-      p.files?.some((file) => !file.filename?.trim())
+      Array.isArray(files) &&
+        files.some((file: { filename?: unknown } | null) => {
+          const filename = file?.filename;
+          return typeof filename !== 'string' || !filename.trim();
+        })
         ? 'ファイルの一覧のfilename'
         : [],
     );

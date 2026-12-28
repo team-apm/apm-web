@@ -108,6 +108,10 @@ const SurveyComponent = memo(
         // convert
         survey.data = {
           ...preData,
+          // SurveyJS throws on a null row, which imported JSON may have.
+          files: Array.isArray(preData.files)
+            ? preData.files.filter((file) => file)
+            : undefined,
           dependencies: preData.dependencies?.join('\n'),
           downloadURLs: preData.downloadURLs?.join('\n'),
           releases: preData.releases?.map((release) => {
@@ -188,11 +192,19 @@ const SurveyComponent = memo(
           );
         const movedRows = filesJson.map(findMovedRow);
         packageItem.files = [
-          ...filesJson.map((file, i) => ({
-            ...movedRows[i],
-            ...oldFiles.find((old) => old.filename === file.filename),
-            ...file,
-          })),
+          ...filesJson.map((file, i) => {
+            const moved = movedRows[i];
+            const placed = oldFiles.find(
+              (old) => old.filename === file.filename,
+            );
+            // A moved file must not take the flags of a row for another file.
+            const isOtherFile =
+              moved &&
+              placed &&
+              !placed.isObsolete &&
+              toArchiveEntry(placed) !== toArchiveEntry(file);
+            return { ...(isOtherFile ? {} : placed), ...moved, ...file };
+          }),
           // Each drag reports only the files dragged so far, so flagged rows stay to keep their flags.
           // Rows that are not in the archive stay too: the author may have added them by hand.
           ...oldFiles.filter(
