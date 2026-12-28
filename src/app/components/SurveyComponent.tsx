@@ -26,14 +26,18 @@ const toArchiveEntries = (archiveFiles: string[]) =>
     path.normalize(path.dirname(file)),
   ]);
 
-const isInArchive = (
-  archiveEntries: string[],
-  { archivePath, filename }: { archivePath?: string; filename?: string },
-) =>
-  !!filename &&
-  archiveEntries.includes(
-    path.join(archivePath ?? '', path.basename(filename)),
-  );
+type FileRow = { archivePath?: string; filename?: string };
+
+const toArchiveEntry = ({ archivePath, filename }: FileRow) =>
+  path.join(archivePath ?? '', path.basename(filename ?? ''));
+
+const isInArchive = (archiveEntries: string[], row: FileRow) =>
+  !!row.filename && archiveEntries.includes(toArchiveEntry(row));
+
+// The last place each archive entry was dragged to.
+type ArchiveTargets = Record<string, string>;
+
+const archiveVariables = ['archiveEntries', 'archiveTargets'];
 
 // Used by the warning of each file row in survey.json.
 FunctionFactory.Instance.register('isMissingFromArchive', (params) => {
@@ -42,10 +46,29 @@ FunctionFactory.Instance.register('isMissingFromArchive', (params) => {
     string?,
     string?,
   ];
+  if (!archiveEntries || !filename) return false;
+  const entry = toArchiveEntry({ archivePath, filename });
+  // A folder may hold only other folders, which archiveEntries does not list.
+  return !archiveEntries.some((e) => e === entry || e.startsWith(entry + '/'));
+});
+
+// Used to lock the name of each file row in survey.json. apm finds the file in the archive by that name.
+// A file at the root of an archive has no archivePath, so its row alone does not tell where it came from.
+FunctionFactory.Instance.register('isFromArchive', (params) => {
+  const [archiveTargets, releases, latestVersion, filename] = params as [
+    ArchiveTargets?,
+    { version: string; file?: { target: string }[] }[]?,
+    string?,
+    string?,
+  ];
   return (
-    !!archiveEntries &&
     !!filename &&
-    !isInArchive(archiveEntries, { archivePath, filename })
+    (Object.values(archiveTargets ?? {}).includes(filename) ||
+      !!releases?.some(
+        (release) =>
+          release.version === latestVersion &&
+          release.file?.some(({ target }) => target === filename),
+      ))
   );
 });
 
@@ -55,7 +78,7 @@ const SurveyComponent = memo(
     onComplete: (jsonObject: PackageData) => void;
   }) => {
     const [survey, setSurvey] = useState<SurveyModel>(new Model(surveyJson));
-    const savedArchiveEntries = useRef<unknown>(undefined);
+    const savedVariables = useRef<unknown[]>([]);
 
     type SurveyData = Overwrite<
       PackageData,
@@ -86,7 +109,7 @@ const SurveyComponent = memo(
         survey.data = {
           ...preData,
           dependencies: preData.dependencies?.join('\n'),
-          downloadURLs: preData.downloadURLs.join('\n'),
+          downloadURLs: preData.downloadURLs?.join('\n'),
           releases: preData.releases?.map((release) => {
             return { version: release.version, ...release.integrity };
           }),
@@ -94,11 +117,15 @@ const SurveyComponent = memo(
       }
 
       // Saving rebuilds the survey while the dropped archive stays on the page.
-      survey.setVariable('archiveEntries', savedArchiveEntries.current);
-      savedArchiveEntries.current = undefined;
+      archiveVariables.forEach((name, i) =>
+        survey.setVariable(name, savedVariables.current[i]),
+      );
+      savedVariables.current = [];
 
       survey.onComplete.add((s) => {
-        savedArchiveEntries.current = s.getVariable('archiveEntries');
+        savedVariables.current = archiveVariables.map(
+          (name) => s.getVariable(name) as unknown,
+        );
         const { dependencies, downloadURLs, releases, ...rest } =
           s.data as SurveyData;
         const newData = { ...rest } as PackageData;
@@ -148,8 +175,21 @@ const SurveyComponent = memo(
         const packageItem = { ...(survey.data as SurveyData) };
         const oldFiles = packageItem.files ?? [];
         const archiveEntries = toArchiveEntries(archiveFiles);
+        const archiveTargets = (survey.getVariable('archiveTargets') ??
+          {}) as ArchiveTargets;
+        // Only rows placed by dragging count as moved: published packages list the old location of a file as isObsolete.
+        const findMovedRow = (file: FileRow) =>
+          oldFiles.find(
+            (old) =>
+              !old.isObsolete &&
+              old.filename !== file.filename &&
+              old.filename === archiveTargets[toArchiveEntry(file)] &&
+              toArchiveEntry(old) === toArchiveEntry(file),
+          );
+        const movedRows = filesJson.map(findMovedRow);
         packageItem.files = [
-          ...filesJson.map((file) => ({
+          ...filesJson.map((file, i) => ({
+            ...movedRows[i],
             ...oldFiles.find((old) => old.filename === file.filename),
             ...file,
           })),
@@ -158,6 +198,7 @@ const SurveyComponent = memo(
           ...oldFiles.filter(
             (old) =>
               !filesJson.some((file) => file.filename === old.filename) &&
+              !movedRows.includes(old) &&
               (old.isUninstallOnly ||
                 old.isInstallOnly ||
                 old.isObsolete ||
@@ -176,13 +217,21 @@ const SurveyComponent = memo(
         }
         survey.data = packageItem;
         survey.setVariable('archiveEntries', archiveEntries);
+        survey.setVariable('archiveTargets', {
+          ...archiveTargets,
+          ...Object.fromEntries(
+            filesJson.map((file) => [toArchiveEntry(file), file.filename]),
+          ),
+        });
       },
       [survey],
     );
 
     const archiveLoad = useCallback(
-      (archiveFiles: string[]) =>
-        survey.setVariable('archiveEntries', toArchiveEntries(archiveFiles)),
+      (archiveFiles: string[]) => {
+        survey.setVariable('archiveEntries', toArchiveEntries(archiveFiles));
+        survey.setVariable('archiveTargets', {});
+      },
       [survey],
     );
 

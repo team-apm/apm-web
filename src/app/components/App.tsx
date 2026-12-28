@@ -36,9 +36,17 @@ function getEmptyFields(p: Partial<PackageData>) {
       const values = [
         p[key as keyof typeof requiredFields],
       ].flat() as unknown[];
-      return !values.some((v) => (typeof v === 'string' ? v.trim() : v));
+      return (
+        values.length === 0 ||
+        values.some((v) => !(typeof v === 'string' ? v.trim() : v))
+      );
     })
-    .map(([, label]) => label);
+    .map(([, label]) => label)
+    .concat(
+      p.files?.some((file) => !file.filename?.trim())
+        ? 'ファイルの一覧のfilename'
+        : [],
+    );
 }
 
 function makeFormsUrl(data: Record<string, string>) {
