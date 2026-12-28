@@ -41,9 +41,21 @@ type OnCompleteFunc = (
 ) => void;
 type OnCompleteFuncParams = Parameters<OnCompleteFunc>;
 
-function ArchiveComponent(props: { onComplete: OnCompleteFunc }) {
+function ArchiveComponent(props: {
+  onLoad: (archiveFiles: string[]) => void;
+  onComplete: OnCompleteFunc;
+}) {
   const [sri, setSri] = useState({});
   const [archiveSri, setArchiveSri] = useState<string>('');
+
+  const { onLoad } = props;
+  const loadFiles = useCallback(
+    (files: Record<string, string>) => {
+      setSri(files);
+      onLoad(Object.keys(files));
+    },
+    [onLoad],
+  );
 
   type OnDropFunc = Required<DropzoneOptions>['onDrop'];
   const onDrop = useCallback<OnDropFunc>(
@@ -93,7 +105,7 @@ function ArchiveComponent(props: { onComplete: OnCompleteFunc }) {
               const buffer = await zip.file(file.name)!.async('arraybuffer');
               files[file.name] = await getSriFromArrayBuffer(buffer);
             }
-            setSri(files);
+            loadFiles(files);
           } catch {
             // Libarchivejs
             console.log('Fallback to libarchive');
@@ -118,7 +130,7 @@ function ArchiveComponent(props: { onComplete: OnCompleteFunc }) {
                 console.log('SRI calculations are not performed.');
                 console.log(e);
               }
-              setSri(files);
+              loadFiles(files);
             } catch (e) {
               console.log(e);
             }
@@ -126,12 +138,12 @@ function ArchiveComponent(props: { onComplete: OnCompleteFunc }) {
         } else {
           const files = {};
           files[acceptedFiles[0].name] = fileSRI;
-          setSri(files);
+          loadFiles(files);
         }
       }
       void onDropAsync(acceptedFiles);
     },
-    [setSri],
+    [loadFiles],
   );
 
   const setData = useCallback(

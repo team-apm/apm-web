@@ -97,11 +97,7 @@
             "ja": "紹介ページのURL"
           },
           "description": {
-            "ja": "動画サイトのURLも可；ダウンロードページのURLと同一も可"
-          },
-          "isRequired": true,
-          "requiredErrorText": {
-            "ja": "このフィールドを入力してください"
+            "ja": "送信するときに必須です。動画サイトのURLも可；ダウンロードページのURLと同一も可"
           },
           "validators": [
             {
@@ -123,9 +119,8 @@
           "title": {
             "ja": "概要（35文字以内）"
           },
-          "isRequired": true,
-          "requiredErrorText": {
-            "ja": "このフィールドを入力してください"
+          "description": {
+            "ja": "送信するときに必須です"
           },
           "validators": [
             {
@@ -143,9 +138,8 @@
           "title": {
             "ja": "説明（概要より詳細な説明）"
           },
-          "isRequired": true,
-          "requiredErrorText": {
-            "ja": "このフィールドを入力してください"
+          "description": {
+            "ja": "送信するときに必須です"
           }
         },
         {
@@ -155,11 +149,7 @@
             "ja": "パッケージの最新バージョン"
           },
           "description": {
-            "ja": "プラグインの場合、AviUtlの「その他→プラグイン情報」からも確認できます"
-          },
-          "isRequired": true,
-          "requiredErrorText": {
-            "ja": "このフィールドを入力してください"
+            "ja": "送信するときに必須です。プラグインの場合、AviUtlの「その他→プラグイン情報」からも確認できます"
           }
         },
         {
@@ -190,13 +180,17 @@
             "ja": "ファイルの一覧"
           },
           "description": {
-            "ja": "zipに入っているファイルはページの下でzipをドロップして指定します。zipに入っていない設定ファイルなどはこの欄で追加します。zipに入っていないファイルの行は自動では消えません。残しておくとapmでインストールできないことがあるので、不要な行は「削除」で消してください"
-          },
-          "isRequired": true,
-          "requiredErrorText": {
-            "ja": "このフィールドを入力してください"
+            "ja": "送信するときに必須です。zipに入っているファイルはページの下でzipをドロップして指定します。zipに入っていない設定ファイルなどはこの欄で追加します。zipに入っていないファイルの行は自動では消えません。残しておくとapmでインストールできないことがあるので、不要な行は「削除」で消してください"
           },
           "templateElements": [
+            {
+              "type": "html",
+              "name": "missingFromArchive",
+              "visibleIf": "isMissingFromArchive({archiveEntries}, {panel.archivePath}, {panel.filename}) and {panel.isUninstallOnly} <> true and {panel.isObsolete} <> true",
+              "html": {
+                "ja": "<div class=\"alert alert-warning mb-0\" role=\"alert\">ドロップしたzipに入っていません。このままだとapmでインストールできないことがあります。不要な行は「削除」で消してください</div>"
+              }
+            },
             {
               "type": "text",
               "name": "archivePath",

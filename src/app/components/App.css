@@ -26,6 +26,7 @@ span.sv_q_required_text {
 }
 
 .small > .sv-string-viewer {
+  display: block;
   padding: 0.5em 1em 1.5em;
 }
 

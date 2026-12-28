@@ -18,6 +18,29 @@ const formsUrl =
   'https://docs.google.com/forms/d/e/1FAIpQLSfxQWxsCp9QQYHpe9oxL4gZEdJmMVQxFZijXKI1NmygeHgHkg/viewform?usp=pp_url';
 const formsAttribute = { name: 'entry.1336975935', data: 'entry.447338863' };
 
+const requiredFields = {
+  id: 'id',
+  developer: '作者名',
+  downloadURLs: 'ダウンロードページのURL',
+  name: 'パッケージ名',
+  pageURL: '紹介ページのURL',
+  overview: '概要',
+  description: '説明',
+  latestVersion: 'パッケージの最新バージョン',
+  files: 'ファイルの一覧',
+};
+
+function getEmptyFields(p: Partial<PackageData>) {
+  return Object.entries(requiredFields)
+    .filter(([key]) => {
+      const values = [
+        p[key as keyof typeof requiredFields],
+      ].flat() as unknown[];
+      return !values.some((v) => (typeof v === 'string' ? v.trim() : v));
+    })
+    .map(([, label]) => label);
+}
+
 function makeFormsUrl(data: Record<string, string>) {
   let url = formsUrl;
   for (const key of Object.keys(formsAttribute)) {
@@ -123,7 +146,18 @@ function App() {
     localStorage.setItem('v3-packages', JSON.stringify(newPackages));
   };
 
+  const incompletePackages = Object.values(addedPackages)
+    .map((p) => ({ name: p.name || p.id, emptyFields: getEmptyFields(p) }))
+    .filter(({ emptyFields }) => emptyFields.length > 0);
+
   function submit() {
+    if (incompletePackages.length > 0) {
+      Modal.getOrCreateInstance(
+        document.querySelector('#incompleteModal')!,
+      ).show();
+      return;
+    }
+
     const formsUrl = makeFormsUrl({
       data: JSON.stringify(Object.values(addedPackages), null, '  '),
     });
@@ -241,6 +275,51 @@ function App() {
                 onClick={() => window.open(makeFormsUrl({}))}
               >
                 送信ページを開く
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="modal fade"
+        id="incompleteModal"
+        tabIndex={-1}
+        aria-labelledby="incompleteModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-lg modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="incompleteModalLabel">
+                <i className="bi bi-exclamation-triangle me-2"></i>
+                送信できません
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div className="modal-body">
+              <p>
+                次の欄が空です。入力して保存してください。送信しないパッケージは、一覧の「×」で削除できます。
+              </p>
+              <ul className="mb-0">
+                {incompletePackages.map(({ name, emptyFields }, i) => (
+                  <li key={i}>
+                    {name}: {emptyFields.join('、')}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                閉じる
               </button>
             </div>
           </div>

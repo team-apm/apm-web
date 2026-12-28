@@ -2,8 +2,13 @@
 import Overwrite from '@/types/utils/Overwrite';
 import { Packages } from 'apm-schema';
 import path from 'path-browserify';
-import { memo, useCallback, useEffect, useState } from 'react';
-import { Model, StylesManager, type SurveyModel } from 'survey-core';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  FunctionFactory,
+  Model,
+  StylesManager,
+  type SurveyModel,
+} from 'survey-core';
 import 'survey-core/defaultV2.min.css';
 import { bootstrapThemeName } from 'survey-core/plugins/bootstrap-integration';
 import { Survey } from 'survey-react-ui';
@@ -14,12 +19,43 @@ type PackageData = Packages['packages'][number];
 
 StylesManager.applyTheme(bootstrapThemeName);
 
+// VirtualInstallation also offers the folders that hold the files.
+const toArchiveEntries = (archiveFiles: string[]) =>
+  archiveFiles.flatMap((file) => [
+    path.normalize(file),
+    path.normalize(path.dirname(file)),
+  ]);
+
+const isInArchive = (
+  archiveEntries: string[],
+  { archivePath, filename }: { archivePath?: string; filename?: string },
+) =>
+  !!filename &&
+  archiveEntries.includes(
+    path.join(archivePath ?? '', path.basename(filename)),
+  );
+
+// Used by the warning of each file row in survey.json.
+FunctionFactory.Instance.register('isMissingFromArchive', (params) => {
+  const [archiveEntries, archivePath, filename] = params as [
+    string[]?,
+    string?,
+    string?,
+  ];
+  return (
+    !!archiveEntries &&
+    !!filename &&
+    !isInArchive(archiveEntries, { archivePath, filename })
+  );
+});
+
 const SurveyComponent = memo(
   (props: {
     packageItem: PackageData | null;
     onComplete: (jsonObject: PackageData) => void;
   }) => {
     const [survey, setSurvey] = useState<SurveyModel>(new Model(surveyJson));
+    const savedArchiveEntries = useRef<unknown>(undefined);
 
     type SurveyData = Overwrite<
       PackageData,
@@ -57,7 +93,12 @@ const SurveyComponent = memo(
         };
       }
 
+      // Saving rebuilds the survey while the dropped archive stays on the page.
+      survey.setVariable('archiveEntries', savedArchiveEntries.current);
+      savedArchiveEntries.current = undefined;
+
       survey.onComplete.add((s) => {
+        savedArchiveEntries.current = s.getVariable('archiveEntries');
         const { dependencies, downloadURLs, releases, ...rest } =
           s.data as SurveyData;
         const newData = { ...rest } as PackageData;
@@ -77,7 +118,7 @@ const SurveyComponent = memo(
                 file:
                   release.version === rest.latestVersion
                     ? (release.file ?? []).filter(({ target }) =>
-                        rest.files.some((f) => f.filename === target),
+                        rest.files?.some((f) => f.filename === target),
                       )
                     : release.file,
               },
@@ -106,19 +147,7 @@ const SurveyComponent = memo(
       ) => {
         const packageItem = { ...(survey.data as SurveyData) };
         const oldFiles = packageItem.files ?? [];
-        // VirtualInstallation also offers the folders that hold the files.
-        const archiveEntries = archiveFiles.flatMap((file) => [
-          path.normalize(file),
-          path.normalize(path.dirname(file)),
-        ]);
-        const isInArchive = ({
-          archivePath,
-          filename,
-        }: SurveyData['files'][number]) =>
-          !!filename &&
-          archiveEntries.includes(
-            path.join(archivePath ?? '', path.basename(filename)),
-          );
+        const archiveEntries = toArchiveEntries(archiveFiles);
         packageItem.files = [
           ...filesJson.map((file) => ({
             ...oldFiles.find((old) => old.filename === file.filename),
@@ -132,7 +161,7 @@ const SurveyComponent = memo(
               (old.isUninstallOnly ||
                 old.isInstallOnly ||
                 old.isObsolete ||
-                !isInArchive(old)),
+                !isInArchive(archiveEntries, old)),
           ),
         ];
         if (packageItem?.latestVersion) {
@@ -146,7 +175,14 @@ const SurveyComponent = memo(
           });
         }
         survey.data = packageItem;
+        survey.setVariable('archiveEntries', archiveEntries);
       },
+      [survey],
+    );
+
+    const archiveLoad = useCallback(
+      (archiveFiles: string[]) =>
+        survey.setVariable('archiveEntries', toArchiveEntries(archiveFiles)),
       [survey],
     );
 
@@ -179,7 +215,7 @@ const SurveyComponent = memo(
               点線の欄にドロップします。左の欄に追加されたファイルを右の欄へ移動することでコピーするファイルを指定できます。
             </p>
           </div>
-          <ArchiveComponent onComplete={archiveComplete} />
+          <ArchiveComponent onLoad={archiveLoad} onComplete={archiveComplete} />
         </div>
       </div>
     );
