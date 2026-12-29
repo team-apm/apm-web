@@ -1,4 +1,5 @@
 'use client';
+
 import Overwrite from '@/types/utils/Overwrite';
 import { Packages } from 'apm-schema';
 import path from 'path-browserify';
@@ -6,8 +7,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   FunctionFactory,
   Model,
-  type QuestionPanelDynamicModel,
   StylesManager,
+  type QuestionPanelDynamicModel,
   type SurveyModel,
 } from 'survey-core';
 import 'survey-core/defaultV2.min.css';

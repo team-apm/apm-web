@@ -1,10 +1,10 @@
-import React, { useState, useCallback } from 'react';
-import { type DropzoneOptions, useDropzone } from 'react-dropzone';
-import JSZip from 'jszip';
-import VirtualInstallation from './VirtualInstallation';
 import Encoding from 'encoding-japanese';
+import JSZip from 'jszip';
 import { Archive } from 'libarchive.js';
 import type { CompressedFile } from 'libarchive.js/dist/build/compiled/compressed-file';
+import React, { useCallback, useState } from 'react';
+import { useDropzone, type DropzoneOptions } from 'react-dropzone';
+import VirtualInstallation from './VirtualInstallation';
 
 type FileData = { file: CompressedFile; path: string };
 
