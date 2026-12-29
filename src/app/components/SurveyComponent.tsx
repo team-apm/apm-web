@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   FunctionFactory,
   Model,
+  type QuestionPanelDynamicModel,
   StylesManager,
   type SurveyModel,
 } from 'survey-core';
@@ -37,7 +38,25 @@ const isInArchive = (archiveEntries: string[], row: FileRow) =>
 // The last place each archive entry was dragged to.
 type ArchiveTargets = Record<string, string>;
 
-const archiveVariables = ['archiveEntries', 'archiveTargets'];
+const archiveVariables = ['archiveEntries', 'archiveTargets', 'closedWarnings'];
+
+const getFilesQuestion = (survey: SurveyModel) =>
+  survey.getQuestionByName('files') as QuestionPanelDynamicModel;
+
+const getWarnedFiles = (survey: SurveyModel) =>
+  getFilesQuestion(survey)
+    .panels.filter(
+      (panel) => panel.getQuestionByName('missingFromArchive').isVisible,
+    )
+    .map((panel) => panel.getQuestionByName('filename').value as string);
+
+// The warnings are inside the file list, which starts collapsed.
+// A list closed by the author stays closed until another file gets a warning.
+const showNewWarnings = (survey: SurveyModel) => {
+  const closed = (survey.getVariable('closedWarnings') ?? []) as string[];
+  if (getWarnedFiles(survey).some((filename) => !closed.includes(filename)))
+    getFilesQuestion(survey).expand();
+};
 
 // Used by the warning of each file row in survey.json.
 FunctionFactory.Instance.register('isMissingFromArchive', (params) => {
@@ -125,6 +144,13 @@ const SurveyComponent = memo(
         survey.setVariable(name, savedVariables.current[i]),
       );
       savedVariables.current = [];
+
+      const filesQuestion = getFilesQuestion(survey);
+      filesQuestion.registerPropertyChangedHandlers(['state'], () => {
+        if (filesQuestion.isCollapsed)
+          survey.setVariable('closedWarnings', getWarnedFiles(survey));
+      });
+      showNewWarnings(survey);
 
       survey.onComplete.add((s) => {
         savedVariables.current = archiveVariables.map(
@@ -235,6 +261,7 @@ const SurveyComponent = memo(
             filesJson.map((file) => [toArchiveEntry(file), file.filename]),
           ),
         });
+        showNewWarnings(survey);
       },
       [survey],
     );
@@ -243,6 +270,8 @@ const SurveyComponent = memo(
       (archiveFiles: string[]) => {
         survey.setVariable('archiveEntries', toArchiveEntries(archiveFiles));
         survey.setVariable('archiveTargets', {});
+        survey.setVariable('closedWarnings', []);
+        showNewWarnings(survey);
       },
       [survey],
     );
