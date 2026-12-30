@@ -26,7 +26,7 @@ span.sv_q_required_text {
 }
 
 .small > .sv-string-viewer {
-  padding: 0.5em 1em 1.5em;
+  padding: 0 1em;
 }
 
 /* for dark mode */

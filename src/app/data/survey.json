@@ -97,7 +97,7 @@
             "ja": "紹介ページのURL"
           },
           "description": {
-            "ja": "動画サイトのURLも可；ダウンロードページのURLと同一も可"
+            "ja": "送信するときに必須です。動画サイトのURLも可；ダウンロードページのURLと同一も可"
           },
           "validators": [
             {
@@ -119,6 +119,9 @@
           "title": {
             "ja": "概要（35文字以内）"
           },
+          "description": {
+            "ja": "送信するときに必須です"
+          },
           "validators": [
             {
               "type": "text",
@@ -134,6 +137,9 @@
           "name": "description",
           "title": {
             "ja": "説明（概要より詳細な説明）"
+          },
+          "description": {
+            "ja": "送信するときに必須です"
           }
         },
         {
@@ -143,7 +149,7 @@
             "ja": "パッケージの最新バージョン"
           },
           "description": {
-            "ja": "プラグインの場合、AviUtlの「その他→プラグイン情報」からも確認できます"
+            "ja": "送信するときに必須です。プラグインの場合、AviUtlの「その他→プラグイン情報」からも確認できます"
           }
         },
         {
@@ -174,16 +180,24 @@
             "ja": "ファイルの一覧"
           },
           "description": {
-            "ja": "インストール時にコピーするファイルの一覧　※この欄は手動で変更できません"
+            "ja": "送信するときに必須です。zipに入っているファイルはページの下でzipをドロップして指定します。zipに入っていない設定ファイルなどはこの欄で追加します。zipに入っていないファイルの行は自動では消えません。残しておくとapmでインストールできないことがあるので、不要な行は「削除」で消してください"
           },
-          "readOnly": true,
           "templateElements": [
+            {
+              "type": "html",
+              "name": "missingFromArchive",
+              "visibleIf": "isMissingFromArchive({archiveEntries}, {#panel.archivePath}, {#panel.filename}) and {panel.isUninstallOnly} <> true and {panel.isObsolete} <> true",
+              "html": {
+                "ja": "<div class=\"alert alert-warning mb-0\" role=\"alert\">ドロップしたzipに入っていません。このままだとapmでインストールできないことがあります。不要な行は「削除」で消してください</div>"
+              }
+            },
             {
               "type": "text",
               "name": "archivePath",
               "description": {
                 "ja": "zipまたはlzhファイル内の場所（ファイルのコピー元）"
-              }
+              },
+              "readOnly": true
             },
             {
               "type": "text",
@@ -191,38 +205,95 @@
               "startWithNewLine": false,
               "description": {
                 "ja": "ファイル名とその置き場所（ファイルのコピー先）"
-              }
+              },
+              "isRequired": true,
+              "requiredErrorText": {
+                "ja": "このフィールドを入力してください"
+              },
+              "enableIf": "{panel.filename} empty or ({panel.archivePath} empty and isFromArchive({archiveTargets}, {releases}, {#latestVersion}, {#panel.filename}) <> true)"
             },
             {
-              "type": "boolean",
+              "type": "radiogroup",
               "name": "isDirectory",
               "description": {
                 "ja": "ファイルならNo、フォルダならYes"
               },
-              "defaultValue": "false",
-              "labelTrue": {
-                "ja": "Yes"
-              },
-              "labelFalse": {
-                "ja": "No"
-              }
+              "choices": [
+                {
+                  "value": false,
+                  "text": "No"
+                },
+                {
+                  "value": true,
+                  "text": "Yes"
+                }
+              ],
+              "colCount": 2,
+              "enableIf": "{panel.archivePath} empty"
             },
             {
-              "type": "boolean",
-              "name": "isOptional",
+              "type": "radiogroup",
+              "name": "isUninstallOnly",
               "startWithNewLine": false,
               "description": {
-                "ja": "インストール時には存在せず、アンインストール時に存在するファイル（一時ファイル）であるならYes"
+                "ja": "設定ファイルのように、インストール時に上書きせずアンインストール時に削除するファイルならYes（zipに入っていなくても可）"
               },
-              "defaultValue": "false",
-              "labelTrue": {
-                "ja": "Yes"
+              "choices": [
+                {
+                  "value": false,
+                  "text": "No"
+                },
+                {
+                  "value": true,
+                  "text": "Yes"
+                }
+              ],
+              "colCount": 2
+            },
+            {
+              "type": "radiogroup",
+              "name": "isInstallOnly",
+              "description": {
+                "ja": "共有ライブラリのように、アンインストール時に削除しないファイルならYes"
               },
-              "labelFalse": {
-                "ja": "No"
-              }
+              "choices": [
+                {
+                  "value": false,
+                  "text": "No"
+                },
+                {
+                  "value": true,
+                  "text": "Yes"
+                }
+              ],
+              "colCount": 2
+            },
+            {
+              "type": "radiogroup",
+              "name": "isObsolete",
+              "startWithNewLine": false,
+              "description": {
+                "ja": "以前のバージョンにあり、今は使わないファイルならYes（インストール時に削除されます）"
+              },
+              "choices": [
+                {
+                  "value": false,
+                  "text": "No"
+                },
+                {
+                  "value": true,
+                  "text": "Yes"
+                }
+              ],
+              "colCount": 2
             }
-          ]
+          ],
+          "panelAddText": {
+            "ja": "ファイルを追加"
+          },
+          "panelRemoveText": {
+            "ja": "削除"
+          }
         },
         {
           "type": "paneldynamic",
