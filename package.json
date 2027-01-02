@@ -23,7 +23,7 @@
     "lint:tsc": "tsc --noEmit",
     "prepare": "run-s prepare:husky prepare:libarchive",
     "prepare:husky": "husky",
-    "prepare:libarchive": "cpx \"./node_modules/libarchive.js/dist/**\" ./public/dist/",
+    "prepare:libarchive": "node -e \"fs.cpSync('node_modules/libarchive.js/dist', 'public/dist', { recursive: true })\"",
     "start": "next start",
     "telemetry-disable": "yarn run next telemetry disable"
   },
@@ -56,7 +56,6 @@
     "@types/react-dom": "^19.3.0",
     "@types/sortablejs": "^1.15.9",
     "apm-schema": "team-apm/apm-schema#v3.3.0",
-    "cpx": "^1.5.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.1.9",
