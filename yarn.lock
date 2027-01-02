@@ -2431,10 +2431,10 @@ globals@16.4.0:
   resolved "https://registry.yarnpkg.com/globals/-/globals-16.4.0.tgz#574bc7e72993d40cf27cf6c241f324ee77808e51"
   integrity sha512-ob/2LcVVaVGCYN+r14cnwnoDPUufjiYgSqRhiFD0Q1iI4Odora5RE8Iv1D24hAz5oMophRGkGz+yuvQmmUMnMw==
 
-globals@^17.15.0:
-  version "17.15.0"
-  resolved "https://registry.yarnpkg.com/globals/-/globals-17.15.0.tgz#7d310b41777bcaa28fd4dfe893d6cf0c9250ca49"
-  integrity sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==
+globals@^17.15.1:
+  version "17.15.1"
+  resolved "https://registry.yarnpkg.com/globals/-/globals-17.15.1.tgz#3499d63c794f56c0cc0b90470fa578306d1e40b3"
+  integrity sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==
 
 globalthis@^1.0.4:
   version "1.0.4"
@@ -3109,10 +3109,10 @@ lie@~3.3.0:
   dependencies:
     immediate "~3.0.5"
 
-lint-staged@^17.7.0:
-  version "17.7.0"
-  resolved "https://registry.yarnpkg.com/lint-staged/-/lint-staged-17.7.0.tgz#45b7962c28887852e545d38098564e6d4529d853"
-  integrity sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==
+lint-staged@^17.7.1:
+  version "17.7.1"
+  resolved "https://registry.yarnpkg.com/lint-staged/-/lint-staged-17.7.1.tgz#d3f34c3fe360545bd716c3cfca5fb63911bdf7c9"
+  integrity sha512-JdwpDBcnWeHQY1XLVQVErxcpt5ty2s0u4gAEQ36n8GuJIa32R6w9FDg6uRJlPHt9jPigKHpM/TQkpWqkTvxj5Q==
   dependencies:
     picomatch "^4.0.7"
     string-argv "^0.4.0"
